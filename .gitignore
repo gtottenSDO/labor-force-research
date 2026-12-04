@@ -6,3 +6,6 @@
 # Quarto working files
 .quarto/
 *_cache/
+
+/.quarto/
+**/*.quarto_ipynb

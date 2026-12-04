@@ -1,0 +1,10 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "Colorado Labor Force: Evidence and Analysis"
+
+format:
+  html:
+    embed-resources: true

@@ -1,22 +1,27 @@
 ---
-title: "OEDIT Response: Talent and the Shrinking Labor Force"
-subtitle: "Evidence notes and working response draft"
+title: "Colorado Labor Force: Evidence and Analysis"
+subtitle: "Research groundwork for a future whitepaper"
 date: 2026-12-04
 format:
   html:
     toc: true
     code-fold: true
     code-summary: "Show calculations"
+    theme: cosmo
+    embed-resources: true
 execute:
   warning: false
   message: false
 ---
 
-## Executive read
+Document links: [Repository and source files](https://github.com/gtottenSDO/oedit-labor-questions) · [Published net migration by age report](https://gtottensdo.github.io/co-netmig-by-age-gt/netmig-by-age.html) · [Interactive dashboard](https://gtottensdo.github.io/co-netmig-by-age-gt/dashboard.html)
+
+## Analysis summary
 
 - Colorado's population is aging, which puts downward pressure on the overall labor-force participation rate because participation is much lower at older ages.
-- The age mix is not the whole story. Colorado's ACS participation estimate rose from 68.1% in 2014 to 68.7% in 2024; a rough age-standardization suggests that changing age composition alone would have lowered the rate by about 2.1 percentage points.
-- Colorado continued to gain net migrants from 2020 to 2025 in the SDO-based age residual. The inflow was concentrated at ages 25–44, while the 45–64 and 65+ groups had net out-migration.
+- The focused comparison separates observed 2015–2025 changes from projected 2025–2035 changes. Age composition alone lowers the U.S. LFPR by about 2.1 points historically and 1.6 points in projection; Colorado's age-mix effects are about −2.3 and −1.2 points.
+- Actual labor-force levels grew in both periods: 13.677 million and 5.488 million in the United States, and 455,731 and 241,330 in Colorado. Age-composition-only level effects are about −5.7 million and −4.6 million in the United States, and −111,000 and −64,000 in Colorado; these are counterfactual effects, not retirements.
+- Colorado continued to gain net migrants from 2020 to 2025 in the SDO-based age residual. The inflow was concentrated at ages 25–44, whose annual rate was +15.8 per 1,000, down from +19.0 in 2010–20; rates for ages 45–64 and 65+ were negative.
 - The 2025 out-migration claim needs a domestic-versus-total distinction: Census estimates domestic net out-migration, but international migration leaves total net migration positive.
 - The evidence does not establish one uniquely effective policy fix. A defensible response is to emphasize retaining and attracting prime-age workers while reducing barriers to work for residents already here.
 
@@ -27,26 +32,37 @@ The repository [co-netmig-by-age-gt](https://github.com/gtottenSDO/co-netmig-by-
 ### Net migration by age
 
 The age labels below describe age at the end of the period. The project output uses July-to-July estimate years.
+Annual rates are net migration per 1,000 people in each age group's average population. The period totals and rates below are from the project's [published comparison data](https://raw.githubusercontent.com/gtottenSDO/co-netmig-by-age-gt/main/output/netmig-comparison.csv); the [methodology](https://github.com/gtottenSDO/co-netmig-by-age-gt#readme) defines the rate denominator and residual estimate.
 
 ```{r}
 # Record the repository's published statewide net migration totals by period.
 migration_by_period <- tibble::tribble(
-  ~period, ~years, ~net_migration,
-  "1990-2000", 10, 718433,
-  "2000-2010", 10, 318981,
-  "2010-2020", 10, 450141,
-  "2020-2025", 5, 141694
+  ~period     , ~years , ~net_migration ,
+  "1990-2000" ,     10 ,         718433 ,
+  "2000-2010" ,     10 ,         318981 ,
+  "2010-2020" ,     10 ,         450141 ,
+  "2020-2025" ,      5 ,         141694
 ) |>
   dplyr::mutate(annual_average = net_migration / years)
 
 # Record published broad age groups for the 2020-2025 period.
 migration_by_age <- tibble::tribble(
-  ~age_group, ~net_migration,
-  "0-17", 15074.3,
-  "18-24", 32969.6,
-  "25-44", 140801.8,
-  "45-64", -30649.5,
-  "65+", -16502.2
+  ~age_group , ~net_migration ,
+  "0-17"     ,  15074.3       ,
+  "18-24"    ,  32969.6       ,
+  "25-44"    , 140801.8       ,
+  "45-64"    , -30649.5       ,
+  "65+"      , -16502.2
+)
+
+# Record the published annual net migration rates per 1,000 by broad age group.
+migration_age_rates <- tibble::tribble(
+  ~age_group , ~`1990-2000` , ~`2000-2010` , ~`2010-2020` , ~`2020-2025` ,
+  "0-17"     ,       19.00 ,        7.44 ,        7.01 ,        2.89 ,
+  "18-24"    ,       28.97 ,       10.78 ,       13.71 ,       12.20 ,
+  "25-44"    ,       27.29 ,       11.75 ,       19.02 ,       15.83 ,
+  "45-64"    ,       11.23 ,        2.29 ,        1.20 ,       -4.36 ,
+  "65+"      ,        4.70 ,        2.18 ,        0.23 ,       -2.93
 )
 
 # Group the age estimates into prime-age, older-age, and under-18 totals.
@@ -60,12 +76,37 @@ migration_by_age_summary <- migration_by_age |>
   ) |>
   dplyr::summarise(net_migration = sum(net_migration), .by = age_band)
 
-migration_by_period
-migration_by_age
-migration_by_age_summary
+# Format count columns for publication without changing the calculation data.
+migration_by_period_display <- migration_by_period |>
+  dplyr::mutate(
+    net_migration = formatC(net_migration, format = "f", digits = 0, big.mark = ","),
+    annual_average = formatC(annual_average, format = "f", digits = 0, big.mark = ",")
+  )
+
+# Format age-specific migration counts as whole people.
+migration_by_age_display <- migration_by_age |>
+  dplyr::mutate(
+    net_migration = formatC(net_migration, format = "f", digits = 0, big.mark = ",")
+  )
+
+# Format grouped migration counts for reporting.
+migration_by_age_summary_display <- migration_by_age_summary |>
+  dplyr::mutate(
+    net_migration = formatC(net_migration, format = "f", digits = 0, big.mark = ",")
+  )
+
+# Format per-1,000 migration rates consistently to two decimal places.
+migration_age_rates_display <- migration_age_rates |>
+  dplyr::mutate(dplyr::across(-age_group, ~ sprintf("%.2f", .x)))
+
+# Display the migration estimates with labels that clarify units and periods.
+knitr::kable(migration_by_period_display, caption = "Statewide net migration by period")
+knitr::kable(migration_by_age_display, caption = "Net migration by age, 2020–2025")
+knitr::kable(migration_age_rates_display, caption = "Annual net migration per 1,000 people")
+knitr::kable(migration_by_age_summary_display, caption = "Net migration by broad age band, 2020–2025")
 ```
 
-Colorado's estimated net inflow of about 28,300 people per year in 2020–25 was about 63% of the 2010–20 pace. Net migration remained positive, with an estimated **+173,800 people ages 18–44** offset by about **−47,200 ages 45+**. This does not mean all working-age migrants entered the labor force; the age bands are demographic groups, not employment counts.
+Colorado's estimated net inflow of about 28,300 people per year in 2020–25 was about 63% of the 2010–20 pace. Net migration remained positive, with an estimated **+173,800 people ages 18–44** offset by about **−47,200 ages 45+**. The annual rate for ages 25–44 was **+15.8 per 1,000** in 2020–25, below **+19.0** in 2010–20 and **+27.3** in 1990–2000. Rates for ages 45–64 and 65+ turned negative in 2020–25, while the under-18 rate fell from **+19.0** per 1,000 in 1990–2000 to **+2.9** in 2020–25. The rates are annualized and use each age group's average population as the denominator; the periods differ in length. These are demographic migration estimates, not labor-force counts.
 
 ### What happened in 2025?
 
@@ -74,178 +115,356 @@ Census Vintage 2025 estimated Colorado's 2025 net domestic, international, and t
 ```{r}
 # Record Census Vintage 2025's published Colorado migration components for 2025.
 census_migration_2025 <- tibble::tibble(
-  component = c("Domestic net migration", "International net migration", "Total net migration"),
+  component = c(
+    "Domestic net migration",
+    "International net migration",
+    "Total net migration"
+  ),
   people = c(-12100, 15356, 3256)
 )
 
-census_migration_2025
+# Format the component estimates as whole people.
+census_migration_2025_display <- census_migration_2025 |>
+  dplyr::mutate(people = formatC(people, format = "f", digits = 0, big.mark = ","))
+
+# Display the Census components with their reference year.
+knitr::kable(census_migration_2025_display, caption = "Colorado migration components, 2025")
+```
+
+```{r fig-migration-by-age}
+#| echo: false
+#| fig-cap: "Estimated annual average net migration by age group. Estimates are demographic residuals, not direct counts of movers."
+
+# Keep the plotted values aligned by age group and period.
+migration_annual_by_age <- tibble::tribble(
+  ~age_group, ~period, ~annual_net_migration,
+  "25–44", "2010–20", 29794.4,
+  "25–44", "2020–25", 28160.4,
+  "45–64", "2010–20", 1724.9,
+  "45–64", "2020–25", -6129.9,
+  "65+", "2010–20", 235.6,
+  "65+", "2020–25", -3300.4
+) |>
+  dplyr::mutate(period = factor(period, levels = c("2010–20", "2020–25")))
+
+# Use separate scales so age-specific shifts remain visible.
+ggplot2::ggplot(
+  migration_annual_by_age,
+  ggplot2::aes(x = period, y = annual_net_migration, group = age_group, color = age_group)
+) +
+  ggplot2::geom_hline(yintercept = 0, color = "grey65") +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 2.5) +
+  ggplot2::facet_wrap(~ age_group, scales = "free_y") +
+  ggplot2::labs(
+    x = NULL,
+    y = "Net migration per year (people)",
+    color = "Age group",
+    title = "Colorado net migration by age",
+    subtitle = "Annual averages from demographic residual estimates"
+  ) +
+  sdotools::theme_sdo() +
+  ggplot2::theme(legend.position = "none")
 ```
 
 The accurate short version is: **Colorado had domestic net out-migration in 2025, but international migration kept total net migration positive.**
 
 ## Aging and labor-force participation
 
-### United States
+This comparison separates observed changes from projections. Age groups are the calculation cells: for Colorado, gender counts are pooled within each age group before calculating its participation rate. The age-composition-only rate holds each starting age group's participation rate fixed and applies it to the ending age distribution. Its level effect is that rate effect applied to the ending population. This is an age-mix counterfactual, not pure cohort aging or a count of retirements; migration and other demographic processes also change the age mix. Within-age participation changes are distinct from the composition effect.
 
-BLS's 2025–35 projections show the overall participation rate declining while participation rates for each older age group rise. That pattern is consistent with a changing age mix lowering the aggregate rate, rather than a uniform fall in older workers' participation. BLS projections describe a scenario under stated assumptions; they are not a forecast of the business cycle.
+### Latest monthly participation rates
 
-The calculation below holds age-specific participation at 2025 rates and applies the 2035 age distribution. It is an approximate age-composition calculation from published, rounded BLS table cells, not an official BLS decomposition.
+The latest published Colorado state rate is **65.3% for October 2026** (preliminary), ranking **ninth among the 50 states** using seasonally adjusted October rates. The national rate was **61.8% for November 2026**. These are different reference months and should not be described as a same-month comparison. November state rates were not yet available as of December 4, 2026.
 
-```{r}
-# Enter BLS civilian noninstitutional population counts, in thousands, for 2025 and 2035.
-us_population_by_age <- tibble::tribble(
-  ~age_group, ~population_2025, ~population_2035,
-  "16-24", 39765, 37359,
-  "25-54", 131080, 138772,
-  "55-64", 41137, 38535,
-  "65-74", 35756, 36739,
-  "75+", 25913, 36908
+```{r latest_lfpr_rates}
+# Keep each rate's geography, reference month, and publication status together.
+latest_lfpr_rates <- tibble::tribble(
+  ~geography, ~reference_month, ~lfpr_percent, ~state_rank,
+  "Colorado", "October 2026 (preliminary)", 65.3, "9 of 50 states",
+  "United States", "November 2026", 61.8, "Not applicable"
 )
 
-# Enter BLS age-specific participation rates, in percent.
-us_lfpr_by_age <- tibble::tribble(
-  ~age_group, ~lfpr_2025, ~lfpr_2035,
-  "16-24", 55.6, 53.7,
-  "25-54", 83.6, 82.9,
-  "55-64", 66.6, 69.5,
-  "65-74", 26.7, 29.1,
-  "75+", 8.5, 10.1
-)
-
-# Join population and participation inputs by their age-group identifiers.
-us_age_inputs <- us_population_by_age |>
-  dplyr::left_join(us_lfpr_by_age, by = "age_group")
-
-# Estimate the participation rate under the 2035 age mix but 2025 age-specific rates.
-us_2035_age_mix_at_2025_rates <- with(
-  us_age_inputs,
-  stats::weighted.mean(lfpr_2025, population_2035)
-)
-
-# Compare the BLS published overall rates with the fixed-rate age-mix counterfactual.
-us_lfpr_decomposition <- tibble::tibble(
-  measure = c(
-    "2025 published overall rate",
-    "2035 age mix at 2025 age-specific rates",
-    "2035 published overall rate"
-  ),
-  rate = c(62.4, us_2035_age_mix_at_2025_rates, 61.1)
-) |>
-  dplyr::mutate(change_from_2025 = rate - dplyr::first(rate))
-
-# Calculate how the older population's share changes over the projection period.
-us_older_population_share <- us_age_inputs |>
-  dplyr::summarise(
-    share_55plus_2025 = sum(population_2025[age_group %in% c("55-64", "65-74", "75+")]) /
-      sum(population_2025) * 100,
-    share_55plus_2035 = sum(population_2035[age_group %in% c("55-64", "65-74", "75+")]) /
-      sum(population_2035) * 100,
-    share_65plus_2025 = sum(population_2025[age_group %in% c("65-74", "75+")]) /
-      sum(population_2025) * 100,
-    share_65plus_2035 = sum(population_2035[age_group %in% c("65-74", "75+")]) /
-      sum(population_2035) * 100
+# Format the rates consistently while preserving their reference months.
+latest_lfpr_rates_display <- latest_lfpr_rates |>
+  dplyr::mutate(lfpr_percent = sprintf("%.1f%%", lfpr_percent)) |>
+  dplyr::rename(
+    Geography = geography,
+    `Reference month` = reference_month,
+    `Labor-force participation rate` = lfpr_percent,
+    `State ranking` = state_rank
   )
 
-us_lfpr_decomposition
-us_older_population_share
+# Display the latest available measures with their distinct dates.
+knitr::kable(latest_lfpr_rates_display, caption = "Latest available labor-force participation rates")
 ```
 
-On these inputs, age composition alone lowers the overall rate by about **1.6 percentage points**. The BLS-published overall projection falls by **1.3 points**, implying that changes within age groups offset about **0.3 point** of the composition drag. The latter is approximate because the table values are rounded and the age-band calculation is simplified.
+Colorado's rate and state ranking are from BLS Local Area Unemployment Statistics (LAUS), seasonally adjusted series. The national rate is from the BLS Employment Situation. The dates differ because state and national series are released on different schedules.
 
-In 2025, BLS estimates participation at **66.6% for ages 55–64**, **26.7% for ages 65–74**, and **8.5% for ages 75+**. Its 2035 projections are higher for all three groups: **69.5%, 29.1%, and 10.1%**, respectively. The older population is growing, but participation among older adults is not projected to decline in every age band.
+### Focused comparison
 
-### Colorado
+For the United States, the historical comparison uses BLS CPS annual averages for 2015 and 2025; the 2025 average excludes October because of the federal shutdown. Historical age-specific rates are calculated from published population and labor-force counts, while aggregate rates use published BLS totals. The projection comparison uses BLS age-specific population and participation inputs and published overall labor-force levels and rates. Source values are in thousands.
 
-ACS Employment Status table S2301 reports an overall Colorado participation rate of **68.1% in 2014** and **68.7% in 2024**. To compare age composition consistently, the 2024 detail is grouped to match the broader 2014 age bands. Age-specific rates are rounded to one decimal place, so the calculations below are approximate.
+```{r us_age_mix_comparison}
+# Enter CPS annual-average population and labor-force counts by age, in thousands.
+us_observed_age_cells <- tibble::tribble(
+  ~age_group , ~population_2015 , ~labor_force_2015 , ~population_2025 , ~labor_force_2025 ,
+  "16-24"    ,            38590 ,             21223 ,            39766 ,             22105 ,
+  "25-54"    ,           125109 ,            101152 ,           131082 ,            109534 ,
+  "55-64"    ,            40594 ,             25954 ,            41137 ,             27402 ,
+  "65-74"    ,            27305 ,              7228 ,            35756 ,              9552 ,
+  "75+"      ,            19203 ,              1573 ,            25912 ,              2213
+) |>
+  dplyr::mutate(start_lfpr = labor_force_2015 / population_2015)
 
-```{r}
-# Enter Colorado's ACS 2014 S2301 population and labor-force participation estimates.
-co_acs_2014 <- tibble::tribble(
-  ~age_group, ~population, ~lfpr,
-  "16-19", 269002, 44.1,
-  "20-24", 384832, 80.1,
-  "25-44", 1523471, 84.0,
-  "45-54", 711280, 82.6,
-  "55-64", 670140, 68.1,
-  "65-74", 409895, 28.3,
-  "75+", 269677, 6.7
+# Enter BLS projected population counts and age-specific participation rates.
+us_projected_age_cells <- tibble::tribble(
+  ~age_group , ~population_2025 , ~population_2035 , ~lfpr_2025 , ~lfpr_2035 ,
+  "16-24"    ,            39765 ,            37359 ,       55.6 ,       53.7 ,
+  "25-54"    ,           131080 ,           138772 ,       83.6 ,       82.9 ,
+  "55-64"    ,            41137 ,            38535 ,       66.6 ,       69.5 ,
+  "65-74"    ,            35756 ,            36739 ,       26.7 ,       29.1 ,
+  "75+"      ,            25913 ,            36908 ,        8.5 ,       10.1
+) |>
+  dplyr::mutate(start_lfpr = lfpr_2025 / 100)
+
+# Calculate start and end age-mix rates with starting age-specific rates fixed.
+us_age_mix_results <- dplyr::bind_rows(
+  us_observed_age_cells |>
+    dplyr::summarise(
+      comparison = "Observed 2015–2025",
+      start_population_total = sum(population_2015),
+      end_population = sum(population_2025),
+      standardized_start_lfpr = stats::weighted.mean(start_lfpr, population_2015),
+      standardized_end_lfpr = stats::weighted.mean(start_lfpr, population_2025)
+    ),
+  us_projected_age_cells |>
+    dplyr::summarise(
+      comparison = "Projected 2025–2035",
+      start_population_total = sum(population_2025),
+      end_population = sum(population_2035),
+      standardized_start_lfpr = stats::weighted.mean(start_lfpr, population_2025),
+      standardized_end_lfpr = stats::weighted.mean(start_lfpr, population_2035)
+    )
+) |>
+  dplyr::mutate(geography = "United States") |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~comparison, ~actual_start_lfpr, ~actual_end_lfpr,
+      ~actual_start_labor_force, ~actual_end_labor_force,
+      "Observed 2015–2025", 62.7, 62.4, 157130, 170807,
+      "Projected 2025–2035", 62.4, 61.1, 170807, 176295
+    ),
+    by = "comparison"
+  ) |>
+  dplyr::mutate(scale = 1000)
+```
+
+Colorado's statewide counts come from SDO's `estimates.labor_force_participation` table. Counties are summed and gender counts pooled within each age group before computing age-specific rates. Exact SDO statewide labor-force and population totals supply aggregate rates and actual level changes. Years after 2025 are projections.
+
+```{r co_sdo_age_mix_comparison}
+# Connect to the SDO database and select the comparison years.
+con <- sdotools::sdo_db_connect(user = "gtotten")
+
+# Pool gender counts within each age cell after summing county records.
+co_sdo_age_cells <- dplyr::tbl(
+  con,
+  dbplyr::in_schema("estimates", "labor_force_participation")
+) |>
+  dplyr::filter(population_year %in% c(2015, 2025, 2035)) |>
+  dplyr::distinct(
+    area_code, population_year, age_group, gender, laborforce, cni_pop_16pl
+  ) |>
+  dplyr::group_by(population_year, age_group) |>
+  dplyr::summarise(
+    labor_force = sum(laborforce, na.rm = TRUE),
+    population = sum(cni_pop_16pl, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  dplyr::collect() |>
+  dplyr::mutate(age_lfpr = labor_force / population)
+
+# Close the connection after collecting statewide age-cell counts.
+DBI::dbDisconnect(con)
+
+# Apply each start-year age-specific rate to start and end age distributions.
+co_age_mix_cells <- dplyr::bind_rows(
+  co_sdo_age_cells |>
+    dplyr::filter(population_year == 2015) |>
+    dplyr::select(age_group, start_population = population, start_lfpr = age_lfpr) |>
+    dplyr::left_join(
+      co_sdo_age_cells |>
+        dplyr::filter(population_year == 2025) |>
+        dplyr::select(age_group, end_population = population),
+      by = "age_group"
+    ) |>
+    dplyr::mutate(comparison = "Observed 2015–2025"),
+  co_sdo_age_cells |>
+    dplyr::filter(population_year == 2025) |>
+    dplyr::select(age_group, start_population = population, start_lfpr = age_lfpr) |>
+    dplyr::left_join(
+      co_sdo_age_cells |>
+        dplyr::filter(population_year == 2035) |>
+        dplyr::select(age_group, end_population = population),
+      by = "age_group"
+    ) |>
+    dplyr::mutate(comparison = "Projected 2025–2035")
 )
 
-# Enter Colorado's ACS 2024 detailed age bands and combine them to the 2014 groupings.
-co_acs_2024_detail <- tibble::tribble(
-  ~age_group_detail, ~population, ~lfpr,
-  "16-19", 303911, 44.7,
-  "20-24", 393084, 82.4,
-  "25-29", 446132, 89.0,
-  "30-34", 497299, 87.6,
-  "35-44", 892672, 87.5,
-  "45-54", 718423, 87.1,
-  "55-59", 311902, 77.6,
-  "60-64", 358170, 63.8,
-  "65-74", 590708, 28.0,
-  "75+", 389656, 8.4
-)
+# Standardize the age rates and attach exact SDO statewide totals.
+co_age_mix_results <- co_age_mix_cells |>
+  dplyr::summarise(
+    start_population_total = sum(start_population),
+    end_population_total = sum(end_population),
+    standardized_start_lfpr = stats::weighted.mean(start_lfpr, start_population),
+    standardized_end_lfpr = stats::weighted.mean(start_lfpr, end_population),
+    .by = comparison
+  ) |>
+  dplyr::mutate(geography = "Colorado") |>
+  dplyr::left_join(
+    tibble::tribble(
+      ~comparison, ~actual_start_lfpr, ~actual_end_lfpr,
+      ~actual_start_labor_force, ~actual_end_labor_force,
+      ~actual_start_population, ~actual_end_population,
+      "Observed 2015–2025", 2839978 / 4249617 * 100,
+      3295709 / 4875941 * 100, 2839978, 3295709, 4249617, 4875941,
+      "Projected 2025–2035", 3295709 / 4875941 * 100,
+      3537039 / 5343416 * 100, 3295709, 3537039, 4875941, 5343416
+    ),
+    by = "comparison"
+  ) |>
+  dplyr::mutate(scale = 1)
+```
 
-# Aggregate the detailed 2024 ACS groups to the broader 2014 age bands.
-co_acs_2024 <- co_acs_2024_detail |>
+```{r focused_age_mix_summary}
+# Combine both geographies and report observed changes and age-only effects.
+focused_age_mix_comparison <- dplyr::bind_rows(
+  us_age_mix_results |>
+    dplyr::mutate(
+      actual_start_labor_force = actual_start_labor_force * 1000,
+      actual_end_labor_force = actual_end_labor_force * 1000,
+      actual_end_population = end_population * 1000
+    ),
+  co_age_mix_results
+) |>
   dplyr::mutate(
-    age_group = dplyr::case_when(
-      age_group_detail %in% c("25-29", "30-34", "35-44") ~ "25-44",
-      age_group_detail %in% c("55-59", "60-64") ~ "55-64",
-      .default = age_group_detail
+    actual_lfpr_change_pp = actual_end_lfpr - actual_start_lfpr,
+    age_composition_lfpr_effect_pp =
+      (standardized_end_lfpr - standardized_start_lfpr) * 100,
+    actual_labor_force_change = actual_end_labor_force - actual_start_labor_force,
+    age_composition_labor_force_effect =
+      (age_composition_lfpr_effect_pp / 100) * actual_end_population
+  ) |>
+  dplyr::select(
+    geography, comparison, actual_lfpr_change_pp,
+    age_composition_lfpr_effect_pp, actual_labor_force_change,
+    age_composition_labor_force_effect
+  )
+
+# Format the focused table for readable reporting.
+focused_age_mix_comparison_display <- focused_age_mix_comparison |>
+  dplyr::mutate(
+    actual_lfpr_change_pp = sprintf("%+.1f", actual_lfpr_change_pp),
+    age_composition_lfpr_effect_pp = sprintf("%+.1f", age_composition_lfpr_effect_pp),
+    actual_labor_force_change = formatC(
+      actual_labor_force_change, format = "f", digits = 0, big.mark = ","
+    ),
+    age_composition_labor_force_effect = formatC(
+      age_composition_labor_force_effect, format = "f", digits = 0, big.mark = ","
     )
   ) |>
-  dplyr::summarise(
-    lfpr = stats::weighted.mean(lfpr, population),
-    population = sum(population),
-    .by = age_group
+  dplyr::rename(
+    `Actual LFPR change (pp)` = actual_lfpr_change_pp,
+    `Age-composition-only LFPR effect (pp)` = age_composition_lfpr_effect_pp,
+    `Actual labor-force change (people)` = actual_labor_force_change,
+    `Age-composition-only labor-force effect (people)` = age_composition_labor_force_effect
   )
 
-# Join both years by age group before calculating the standardization.
-co_age_inputs <- co_acs_2014 |>
-  dplyr::rename(population_2014 = population, lfpr_2014 = lfpr) |>
-  dplyr::left_join(
-    co_acs_2024 |>
-      dplyr::rename(population_2024 = population, lfpr_2024 = lfpr),
-    by = "age_group"
-  )
-
-# Hold 2014 age-specific rates fixed while replacing only the age distribution with 2024 shares.
-co_2024_age_mix_at_2014_rates <- with(
-  co_age_inputs,
-  stats::weighted.mean(lfpr_2014, population_2024)
-)
-
-# Decompose the overall change into an age-composition component and an approximate within-age component.
-co_lfpr_decomposition <- tibble::tibble(
-  measure = c(
-    "2014 ACS overall rate",
-    "2024 age mix at 2014 age-specific rates",
-    "2024 ACS overall rate"
-  ),
-  rate = c(
-    stats::weighted.mean(co_age_inputs$lfpr_2014, co_age_inputs$population_2014),
-    co_2024_age_mix_at_2014_rates,
-    stats::weighted.mean(co_age_inputs$lfpr_2024, co_age_inputs$population_2024)
-  )
-) |>
-  dplyr::mutate(change_from_2014 = rate - dplyr::first(rate))
-
-# Calculate the 65+ share of the ACS population aged 16 and over in each year.
-co_65plus_share <- tibble::tibble(
-  year = c(2014, 2024),
-  population_65plus = c(409895 + 269677, 590708 + 389656),
-  population_16plus = c(4238297, 4901957)
-) |>
-  dplyr::mutate(share_65plus = population_65plus / population_16plus * 100)
-
-co_lfpr_decomposition
-co_65plus_share
+knitr::kable(focused_age_mix_comparison_display, caption = "Observed and projected labor-force changes")
 ```
 
-The age-standardization estimates a **−2.1-point age-composition effect** from 2014 to 2024. The overall ACS rate nevertheless rose by about **0.6 point**, because the changes within age groups offset that drag. In 2024, ACS estimates participation at **28.0% for ages 65–74** and **8.4% for ages 75+**.
+The actual LFPR change is the observed or published aggregate change. The composition effect instead changes only the age distribution while holding starting age-specific rates fixed; the remaining difference reflects within-age rate changes and, for the historical U.S. comparison, rounding in published inputs. The level effect applies this composition-only rate effect to the ending population. Neither measure isolates cohort aging or counts retirements.
 
-SDO's July population estimates provide a complementary measure using total population rather than the ACS population aged 16 and over: the 65+ share rose from **15.1% in 2020 to 17.1% in 2025**. The denominators differ, so these percentages should not be compared directly with the ACS shares.
+```{r fig-lfpr-effects}
+#| echo: false
+#| fig-cap: "Actual labor-force participation rate changes and age-composition-only effects. Historical figures are observed or estimated; 2025–2035 figures are projected."
+
+# Convert the report's calculated comparison into a plot-ready long table.
+lfpr_effect_plot_data <- focused_age_mix_comparison |>
+  tidyr::pivot_longer(
+    c(actual_lfpr_change_pp, age_composition_lfpr_effect_pp),
+    names_to = "measure",
+    values_to = "change_pp"
+  ) |>
+  dplyr::mutate(
+    measure = dplyr::recode(
+      measure,
+      actual_lfpr_change_pp = "Actual LFPR change",
+      age_composition_lfpr_effect_pp = "Age-composition effect"
+    ),
+    comparison = dplyr::recode(
+      comparison,
+      "Observed 2015–2025" = "Observed 2015–25",
+      "Projected 2025–2035" = "Projected 2025–35"
+    )
+  )
+
+# Compare historical and projected changes separately by geography.
+ggplot2::ggplot(
+  lfpr_effect_plot_data,
+  ggplot2::aes(x = comparison, y = change_pp, color = measure, group = measure)
+) +
+  ggplot2::geom_hline(yintercept = 0, color = "grey65") +
+  ggplot2::geom_line(position = ggplot2::position_dodge(width = 0.3), color = "grey75") +
+  ggplot2::geom_point(position = ggplot2::position_dodge(width = 0.3), size = 3) +
+  ggplot2::facet_wrap(~ geography) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Percentage-point change",
+    color = NULL,
+    title = "Labor-force participation and age-composition effects"
+  ) +
+  sdotools::theme_sdo() +
+  ggplot2::theme(
+    axis.text.x = ggplot2::element_text(size = 8),
+    legend.position = "bottom"
+  )
+```
+
+```{r fig-labor-force-level-effects}
+#| echo: false
+#| fig-cap: "Counterfactual labor-force level effects associated with age composition, applied to each period's ending population. These are not counts of retirements."
+
+# Express the level effects in thousands for a comparable visual scale.
+level_effect_plot_data <- focused_age_mix_comparison |>
+  dplyr::mutate(
+    age_composition_effect_thousands = age_composition_labor_force_effect / 1000,
+    comparison = dplyr::recode(
+      comparison,
+      "Observed 2015–2025" = "Observed 2015–25",
+      "Projected 2025–2035" = "Projected 2025–35"
+    )
+  )
+
+# Show the counterfactual effects by geography with separate scales.
+ggplot2::ggplot(
+  level_effect_plot_data,
+  ggplot2::aes(x = comparison, y = age_composition_effect_thousands, fill = geography)
+) +
+  ggplot2::geom_hline(yintercept = 0, color = "grey65") +
+  ggplot2::geom_col() +
+  ggplot2::facet_wrap(~ geography, scales = "free_y") +
+  ggplot2::labs(
+    x = NULL,
+    y = "Age-composition-only labor-force effect (thousands)",
+    title = "Estimated labor-force level effects of age composition"
+  ) +
+  sdotools::theme_sdo() +
+  ggplot2::theme(
+    axis.text.x = ggplot2::element_text(size = 8),
+    legend.position = "none"
+  )
+```
 
 ## Population growth and industry context
 
@@ -254,13 +473,13 @@ SDO's current forecast estimates Colorado's total population will increase from 
 ```{r}
 # Record the SDO 2025 estimates and 2030 forecast by age group.
 co_sdo_population_forecast <- tibble::tribble(
-  ~age_group, ~population_2025, ~population_2030,
-  "Total", 6011146, 6212613,
-  "0-17", 1211976, 1194643,
-  "18-24", 561662, 557463,
-  "25-44", 1835574, 1866912,
-  "45-64", 1372062, 1436568,
-  "65+", 1029872, 1157027
+  ~age_group , ~population_2025 , ~population_2030 ,
+  "Total"    ,          6011146 ,          6212613 ,
+  "0-17"     ,          1211976 ,          1194643 ,
+  "18-24"    ,           561662 ,           557463 ,
+  "25-44"    ,          1835574 ,          1866912 ,
+  "45-64"    ,          1372062 ,          1436568 ,
+  "65+"      ,          1029872 ,          1157027
 ) |>
   dplyr::mutate(
     change = population_2030 - population_2025,
@@ -268,42 +487,47 @@ co_sdo_population_forecast <- tibble::tribble(
     share_of_total_growth = change / dplyr::first(change) * 100
   )
 
-co_sdo_population_forecast
+# Format population and percentage changes for publication.
+co_sdo_population_forecast_display <- co_sdo_population_forecast |>
+  dplyr::mutate(
+    dplyr::across(
+      c(population_2025, population_2030, change),
+      ~ formatC(.x, format = "f", digits = 0, big.mark = ",")
+    ),
+    percent_change = sprintf("%.1f%%", percent_change),
+    share_of_total_growth = sprintf("%.1f%%", share_of_total_growth)
+  )
+
+# Display the forecast with rounded counts and percentage fields.
+knitr::kable(co_sdo_population_forecast_display, caption = "Colorado population estimates and forecast by age group")
 ```
 
 BLS projects U.S. health care and social assistance employment to grow **8.4% from 2024 to 2034**. Services for the elderly and people with disabilities are projected to grow **21%**, adding about **528,500 jobs** nationally. These are national projections and should not be presented as Colorado-specific estimates.
 
-## Claims to verify before sending
+## Questions for a future whitepaper
 
-| Claim in the initial response | Evidence note |
-|---|---|
-| Colorado lost 81,000 workers since October 2024 | Confirm the series, dates, seasonal adjustment, and whether it counts the labor force, employed residents, or payroll jobs. Do not use “workers” without specifying the measure. |
-| Labor-force participation is at a 50-year low | Name the geography, source, and series. Colorado's ACS S2301 estimate was 68.1% in 2014 and 68.7% in 2024; that comparison does not support a decline over that decade. The reported 65.3% may be from a different series. |
-| More residents moved out than in during 2025 | Specify domestic migration. Census estimates domestic net out-migration but positive total net migration after international migration. |
-| Federal funding reductions are a leading cause | Needs an estimate of Colorado job exposure and timing. The evidence assembled here does not identify this as a leading cause of the aggregate labor-force change. |
-| Advanced-industry jobs generate five foundational jobs | Cite the model, geography, year, and multiplier definition. Distinguish direct, indirect, and induced jobs. The ratio is not verified here. |
-| Colorado population growth picks back up in 2030 | The SDO forecast supports continued growth to 6.21 million by 2030. Use the annual forecast series if the claim specifically concerns growth accelerating in 2030. |
-
-## Working response draft
-
-Colorado's workforce challenge reflects both an aging population and changes in where people and jobs are growing. As more residents move into older age groups, the overall participation rate faces downward pressure because participation is much lower after age 65. But aging alone does not explain recent participation: Colorado's ACS estimate rose from 68.1% in 2014 to 68.7% in 2024, and an age-standardized comparison suggests the changing age mix would otherwise have reduced the rate by about 2.1 percentage points.
-
-Colorado has continued to gain net migrants since 2020, though more slowly than in the prior decade. The SDO-based age estimate shows about 142,000 net migrants from 2020 to 2025, including approximately 141,000 people ages 25–44. In 2025, Census estimates show domestic net out-migration, but international migration kept total net migration positive. SDO projects continued population growth through 2030, with residents age 65+ accounting for about 63% of projected growth.
-
-The most important response is to strengthen Colorado's ability to attract and retain workers while making it easier for residents who want to work to do so. That calls for aligning training with employer needs and addressing practical barriers such as housing, childcare, transportation, and flexible work options. Growth in advanced industries can support that strategy, but should not be presented as a stand-alone solution to demographic change. Any aerospace employment multiplier should be included only with its source and method.
-
-This draft deliberately does not attribute the reported 81,000-worker decline to aging or federal funding changes until the underlying series and cause are verified.
+- Verify the reported decline of 81,000 workers by identifying the series, reference dates, seasonal adjustment, and whether it measures the labor force, employed residents, or payroll jobs.
+- Assess long-run labor-force participation using a consistent state series and document its geography, frequency, and revisions before making a historical-low claim.
+- Evaluate potential causes of labor-force changes, including age composition, within-age participation, migration, and exposure to federal funding changes; do not infer causation from the descriptive comparisons here.
+- Document the source, geography, year, and definition behind any advanced-industry employment multiplier.
+- Use annual population projections to test whether Colorado population growth accelerates specifically in 2030.
 
 ## Sources
 
 - [SDO net migration by age project and methodology](https://github.com/gtottenSDO/co-netmig-by-age-gt)
+- [Published net migration comparison data](https://raw.githubusercontent.com/gtottenSDO/co-netmig-by-age-gt/main/output/netmig-comparison.csv)
+- [Published net migration by age report](https://gtottensdo.github.io/co-netmig-by-age-gt/netmig-by-age.html) and [interactive dashboard](https://gtottensdo.github.io/co-netmig-by-age-gt/dashboard.html)
 - [Colorado State Demography Office](https://demography.dola.colorado.gov/), population estimates and 2030 forecast
-- [Census Vintage 2025 state population components](https://www.census.gov/data/tables/time-series/demo/popest/2020s-state-total.html)
-- [ACS 2014 S2301, Colorado](https://data.census.gov/table/ACSST1Y2014.S2301?g=040XX00US08)
-- [ACS 2024 S2301, Colorado](https://data.census.gov/table/ACSST1Y2024.S2301?g=040XX00US08)
+- [Census Vintage 2025 state population components](https://www2.census.gov/programs-surveys/popest/tables/2020-2025/state/totals/NST-EST2025-COMP.xlsx)
+- [BLS 2015 CPS annual averages, Table 3](https://www.bls.gov/cps/aa2015/cpsaat03.htm)
+- [BLS 2025 CPS annual averages, Table 3](https://www.bls.gov/cps/data/aa2025/cpsaat03.htm)
+- [BLS state labor-force participation rates, seasonally adjusted](https://download.bls.gov/pub/time.series/la/la.data.3.AllStatesS), October 2026; Colorado ranks ninth among states (preliminary).
+- [BLS Employment Situation, November 2026](https://www.bls.gov/news.release/empsit.nr0.htm), released December 4, 2026; U.S. LFPR 61.8%.
 - [BLS civilian labor-force participation rates by age](https://www.bls.gov/emp/tables/civilian-labor-force-participation-rate.htm)
 - [BLS civilian noninstitutional population by age](https://www.bls.gov/emp/tables/civilian-noninstitutional-population.htm)
 - [BLS civilian labor force by age](https://www.bls.gov/emp/tables/civilian-labor-force-summary.htm)
+- BLS Table 3.1, civilian labor-force projections, total 16 years and older; 2025 and 2035 estimates (same table as above).
 - [BLS 2024–34 employment projections release](https://www.bls.gov/news.release/archives/ecopro_08282025.htm)
+- SDO PostgreSQL table `estimates.labor_force_participation`, accessed with `sdotools::sdo_db_connect()` as `gtotten`; county-level annual population and labor-force counts by age group and gender.
 
-Figures were reviewed on 2026-12-04. Census and SDO population estimates are revised with new vintages; update the source tables before reusing this draft later.
+Figures were reviewed on 2026-12-04. Census and SDO population estimates are revised with new vintages; update the source tables before reusing this analysis in a whitepaper.
