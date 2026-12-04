@@ -14,7 +14,7 @@ execute:
   message: false
 ---
 
-Document links: [Repository and source files](https://github.com/gtottenSDO/oedit-labor-questions) · [Published net migration by age report](https://gtottensdo.github.io/co-netmig-by-age-gt/netmig-by-age.html) · [Interactive dashboard](https://gtottensdo.github.io/co-netmig-by-age-gt/dashboard.html)
+Document links: [Repository and source files](https://github.com/gtottenSDO/labor-force-research) · [Published net migration by age report](https://gtottensdo.github.io/co-netmig-by-age-gt/netmig-by-age.html) · [Interactive dashboard](https://gtottensdo.github.io/co-netmig-by-age-gt/dashboard.html)
 
 ## Analysis summary
 

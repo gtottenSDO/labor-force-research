@@ -4,7 +4,7 @@ This repository contains an email support brief and detailed analysis of Colorad
 
 ## Published page
 
-The email support brief is published as a GitHub Pages site once Pages is enabled for the GitHub repository: https://gtottensdo.github.io/oedit-labor-questions/.
+The email support brief is published at https://gtottensdo.github.io/labor-force-research/. In the repository's Pages settings, set the build source to **GitHub Actions** and run the **Publish Quarto analysis** workflow to publish the rendered brief.
 
 ## Documents
 
