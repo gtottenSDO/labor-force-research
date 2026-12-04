@@ -1,0 +1,8 @@
+# R session and project state
+.Rhistory
+.RData
+.Rproj.user/
+
+# Quarto working files
+.quarto/
+*_cache/
